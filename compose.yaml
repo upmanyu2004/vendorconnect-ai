@@ -1,0 +1,53 @@
+name: vendorconnect
+x-service: &service
+  env_file: ${CONFIG_FILE:-.env}
+  environment:
+    DATABASE_URL: postgresql+psycopg://vc:${DB_PASSWORD:?Run setup first}@db:5432/vc
+    REDIS_URL: redis://redis:6379/0
+  depends_on:
+    db: {condition: service_healthy}
+    redis: {condition: service_healthy}
+  restart: unless-stopped
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: vc
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: vc
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U vc -d vc]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+  api:
+    <<: *service
+    build: {context: ., dockerfile: server/Dockerfile, target: web}
+    ports: ["127.0.0.1:8321:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  worker:
+    <<: *service
+    build: {context: ., dockerfile: server/Dockerfile, target: worker}
+    depends_on: {api: {condition: service_healthy}}
+    command: [celery, -A, server.tasks, worker, --loglevel=info, --concurrency=2]
+  beat:
+    <<: *service
+    build: {context: ., dockerfile: server/Dockerfile, target: worker}
+    depends_on: {api: {condition: service_healthy}}
+    command: [celery, -A, server.tasks, beat, --loglevel=info, --schedule=/tmp/schedule]
+volumes:
+  pgdata:

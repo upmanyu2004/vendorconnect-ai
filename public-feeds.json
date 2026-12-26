@@ -1,0 +1,33 @@
+[
+  {
+    "name": "USAspending · IT vendors",
+    "kind": "usaspending",
+    "minutes": 30
+  },
+  {
+    "name": "CapNexus · Greenhouse",
+    "kind": "greenhouse",
+    "company": "CapNexus",
+    "board": "capstoneintegratedsolutions",
+    "us_c2c": true,
+    "vendor_type": "Implementation partner",
+    "minutes": 30
+  },
+  {
+    "name": "Jobgether · Lever",
+    "kind": "lever",
+    "company": "Jobgether",
+    "board": "jobgether",
+    "us_c2c": true,
+    "minutes": 30
+  },
+  {
+    "name": "CompassX · Lever",
+    "kind": "lever",
+    "company": "CompassX Group",
+    "board": "compassx",
+    "us_c2c": true,
+    "vendor_type": "Implementation partner",
+    "minutes": 30
+  }
+]
